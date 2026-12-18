@@ -155,3 +155,7 @@ dialog.expanded{width:min(720px,calc(100% - 22px))}dialog.expanded .image-well i
   }
   .stage { --paper-h: calc(100svh - 76px); padding: 2px 0; }
 }
+
+.mast-end{display:flex;align-items:center;gap:1.1rem;margin-left:auto}
+.lang-toggle{font:550 .85rem/1.4 var(--sans);padding:.7rem .3rem;color:inherit}
+.lang-toggle:hover{color:#172993}

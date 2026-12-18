@@ -1,20 +1,20 @@
 export const layouts = {
-  lunar: { name: '月相印记', english: 'LUNAR STUDY', palette: 'blue' },
-  form: { name: '几何构成', english: 'FORM STUDY', palette: 'clay' },
-  book: { name: '留白书页', english: 'TYPE STUDY', palette: 'paper' },
+  lunar: { name: '月相印记', nameEn: 'Lunar Imprint', english: 'LUNAR STUDY', palette: 'blue' },
+  form: { name: '几何构成', nameEn: 'Geometric Form', english: 'FORM STUDY', palette: 'clay' },
+  book: { name: '留白书页', nameEn: 'Blank Page', english: 'TYPE STUDY', palette: 'paper' },
 };
 export const palettes = {
-  blue: { name: '群青', paper: '#293fa0', ink: '#f6f0d9', accent: '#d9dbac' },
-  clay: { name: '朱砂', paper: '#b7412b', ink: '#fff0d6', accent: '#edb373' },
-  pine: { name: '松绿', paper: '#264e40', ink: '#f3edd2', accent: '#bed2a3' },
-  charcoal: { name: '炭黑', paper: '#292c32', ink: '#f8f1df', accent: '#c2acb8' },
-  paper: { name: '米纸', paper: '#eee7d3', ink: '#34332b', accent: '#995338' },
+  blue: { name: '群青', nameEn: 'Ultramarine', paper: '#293fa0', ink: '#f6f0d9', accent: '#d9dbac' },
+  clay: { name: '朱砂', nameEn: 'Vermilion', paper: '#b7412b', ink: '#fff0d6', accent: '#edb373' },
+  pine: { name: '松绿', nameEn: 'Pine Green', paper: '#264e40', ink: '#f3edd2', accent: '#bed2a3' },
+  charcoal: { name: '炭黑', nameEn: 'Charcoal', paper: '#292c32', ink: '#f8f1df', accent: '#c2acb8' },
+  paper: { name: '米纸', nameEn: 'Rice Paper', paper: '#eee7d3', ink: '#34332b', accent: '#995338' },
 };
 export const fonts = {
-  serif: { name: '思源宋体', family: '"Press Serif", "Songti SC", "Noto Serif CJK SC", serif' },
-  kai: { name: '霞鹜文楷', family: '"Press Kai", "Kaiti SC", KaiTi, serif' },
-  display: { name: '站酷庆科黄油体', family: '"Press Display", "PingFang SC", sans-serif' },
-  sans: { name: '系统黑体', family: '"PingFang SC", "Microsoft YaHei", system-ui, sans-serif' },
+  serif: { name: '思源宋体', nameEn: 'Noto Serif SC', family: '"Press Serif", "Songti SC", "Noto Serif CJK SC", serif' },
+  kai: { name: '霞鹜文楷', nameEn: 'LXGW WenKai', family: '"Press Kai", "Kaiti SC", KaiTi, serif' },
+  display: { name: '站酷庆科黄油体', nameEn: 'ZCOOL QingKe HuangYou', family: '"Press Display", "PingFang SC", sans-serif' },
+  sans: { name: '系统黑体', nameEn: 'System Sans', family: '"PingFang SC", "Microsoft YaHei", system-ui, sans-serif' },
 };
 export const posterWidth = 1440;
 export const ratios = {
@@ -102,7 +102,7 @@ function letterpress(ctx, label, x, y, size, tracking = 3) {
   ctx.font = '500 '+size+'px Arial, sans-serif';
   for (const ch of label) { ctx.fillText(ch,x,y); x += ctx.measureText(ch).width + tracking; }
 }
-function furniture(ctx, h, state, colors) {
+function furniture(ctx, h, state, colors, lang) {
   const layout = layouts[state.layout], inset=74, bottom=h*.943;
   ctx.fillStyle=colors.ink;ctx.strokeStyle=colors.ink;
   letterpress(ctx,layout.english,inset,h*.069,21,3.5);
@@ -119,7 +119,7 @@ function furniture(ctx, h, state, colors) {
     }
   }
   ctx.save();ctx.globalAlpha=.72;rule(ctx,inset,bottom-29,926,bottom-29,1.6);ctx.restore();
-  ctx.font='19px "PingFang SC", sans-serif';ctx.fillText(layout.name,inset,bottom);
+  ctx.font='19px "PingFang SC", sans-serif';ctx.fillText(lang==='en'?layout.nameEn:layout.name,inset,bottom);
   const alignment='E Q U A L   W I D T H';
   ctx.font='16px Arial, sans-serif';ctx.textAlign='right';
   if (state.layout === 'lunar') {
@@ -154,7 +154,7 @@ export function fitLines(ctx, texts, family, box) {
     return line;
   });
 }
-export function renderPoster(canvas, state) {
+export function renderPoster(canvas, state, lang = 'zh') {
   const scale = posterWidth / 1000;
   const h=ratios[state.ratio].height / scale;
   if(canvas.width!==posterWidth || canvas.height!==ratios[state.ratio].height) {
@@ -166,7 +166,7 @@ export function renderPoster(canvas, state) {
   if(state.layout==='lunar') lunarPlate(ctx,h,colors);
   if(state.layout==='form') formPlate(ctx,h,colors);
   if(state.layout==='book') bookPlate(ctx,h,colors);
-  furniture(ctx,h,state,colors);
+  furniture(ctx,h,state,colors,lang);
   const box=state.layout==='book'?{x:120,y:h*.19,w:760,h:h*.60,center:true}:state.layout==='form'?{x:74,y:h*.19,w:680,h:h*.54}:{x:72,y:h*.145,w:562,h:h*.49};
   const rows=fitLines(ctx,linesOf(state.text),fonts[state.font].family,box);
   ctx.fillStyle=colors.ink;
@@ -176,7 +176,7 @@ export function renderPoster(canvas, state) {
   }
   ctx.restore();return rows;
 }
-export function drawTile(canvas, layout) {
+export function drawTile(canvas, layout, lang = 'zh') {
   canvas.width=300;canvas.height=147;
   const ctx=canvas.getContext('2d'), colors=palettes[layouts[layout].palette];
   ctx.save();ctx.scale(.3,.3);
@@ -188,7 +188,7 @@ export function drawTile(canvas, layout) {
   } else if(layout==='form') formPlate(ctx,500,colors);
   else bookPlate(ctx,490,colors);
   ctx.fillStyle=colors.ink;
-  const sample=layout==='lunar'?'月':layout==='form'?'构':'字';
+  const sample=lang==='en'?'A':layout==='lunar'?'月':layout==='form'?'构':'字';
   ctx.font='265px '+fonts.serif.family;ctx.fillText(sample,layout==='book'?370:70,353);
   if(layout!=='book') { ctx.fillRect(90,393,180,4);ctx.fillRect(90,410,115,4); }
   ctx.restore();

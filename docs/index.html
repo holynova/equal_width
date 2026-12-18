@@ -15,48 +15,48 @@
 <body>
   <header class="mast"><div class="frame mast-inner">
     <div class="wordmark"><img src="./assets/mark.svg" width="35" height="35" alt=""><b>齐行</b><span>Typepress</span></div>
-    <a class="source" href="https://github.com/holynova/equal_width" target="_blank" rel="noopener"><i data-icon="github"></i><span>GitHub · v2.0.0</span></a>
+    <div class="mast-end"><button id="lang-toggle" class="lang-toggle" type="button" aria-label="Switch to English">EN</button><a class="source" href="https://github.com/holynova/equal_width" target="_blank" rel="noopener"><i data-icon="github"></i><span>GitHub · v2.0.0</span></a></div>
   </div></header>
   <main class="frame">
     <div class="intro">
-      <div><h1>等宽海报工坊<span aria-hidden="true">.</span></h1><p>写下几行字，让每一行恰好等宽。</p></div>
-      <div class="actions"><button id="copy" class="button" disabled><i data-icon="copy"></i>复制排版</button><button id="export" class="button primary" disabled><i data-icon="download"></i>导出海报</button></div>
+      <div><h1><span data-i18n="h1">等宽海报工坊</span><span aria-hidden="true">.</span></h1><p data-i18n="intro">写下几行字，让每一行恰好等宽。</p></div>
+      <div class="actions"><button id="copy" class="button" disabled><i data-icon="copy"></i><span data-i18n="copyLayout">复制排版</span></button><button id="export" class="button primary" disabled><i data-icon="download"></i><span data-i18n="exportPoster">导出海报</span></button></div>
     </div>
     <div class="workspace">
       <section class="card preview" id="preview" aria-labelledby="preview-title">
-        <div class="panel-head"><h2 id="preview-title"><i data-icon="frame"></i>画布预览</h2><button id="enlarge" class="icon-button" aria-label="放大预览" title="放大预览"><i data-icon="expand"></i></button></div>
+        <div class="panel-head"><h2 id="preview-title"><i data-icon="frame"></i><span data-i18n="canvasPreview">画布预览</span></h2><button id="enlarge" class="icon-button" aria-label="放大预览" title="放大预览" data-i18n-aria="enlargePreview" data-i18n-title="enlargePreview"><i data-icon="expand"></i></button></div>
         <div class="stage">
-          <div class="paper"><canvas id="poster" width="1440" height="1920" role="img" aria-label="等宽海报预览"></canvas><button id="open-paper" type="button" aria-label="放大海报" disabled></button><span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span></div>
-          <div class="empty" hidden><b>画布等着你的第一行字</b><a href="#writing">输入文字</a></div>
+          <div class="paper"><canvas id="poster" width="1440" height="1920" role="img" aria-label="等宽海报预览" data-i18n-aria="posterPreviewAlt"></canvas><button id="open-paper" type="button" aria-label="放大海报" data-i18n-aria="enlargePoster" disabled></button><span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span></div>
+          <div class="empty" hidden><b data-i18n="emptyTitle">画布等着你的第一行字</b><a href="#writing" data-i18n="emptyAction">输入文字</a></div>
         </div>
         <div class="caption"><span><span id="ink-chip"></span><span id="caption"></span></span><span class="dimensions" id="dimensions"></span></div>
       </section>
       <section class="card settings" aria-labelledby="editor-title">
-        <div class="panel-head"><h2 id="editor-title"><i data-icon="sliders"></i>排版设置</h2></div>
+        <div class="panel-head"><h2 id="editor-title"><i data-icon="sliders"></i><span data-i18n="layoutSettings">排版设置</span></h2></div>
         <div class="settings-body">
           <div class="editor-switch">
-            <div role="tablist" aria-label="编辑海报">
-              <button id="write-tab" type="button" role="tab" aria-selected="true" aria-controls="writing-panel">文字</button>
-              <button id="style-tab" type="button" role="tab" aria-selected="false" aria-controls="style-panel" tabindex="-1">样式</button>
+            <div role="tablist" aria-label="编辑海报" data-i18n-aria="editPoster">
+              <button id="write-tab" type="button" role="tab" aria-selected="true" aria-controls="writing-panel" data-i18n="tabText">文字</button>
+              <button id="style-tab" type="button" role="tab" aria-selected="false" aria-controls="style-panel" tabindex="-1" data-i18n="tabStyle">样式</button>
             </div>
           </div>
-          <div class="field" id="writing-panel"><div class="field-head"><label id="writing-label" for="writing">文字内容</label><button class="text-button" id="sample"><i data-icon="shuffle"></i>换个示例</button></div>
-            <div class="text-box"><textarea id="writing" aria-labelledby="writing-label" rows="4" placeholder="输入或粘贴文字，每行一句" spellcheck="false"></textarea><div id="counter"></div></div>
+          <div class="field" id="writing-panel"><div class="field-head"><label id="writing-label" for="writing" data-i18n="textContent">文字内容</label><button class="text-button" id="sample"><i data-icon="shuffle"></i><span data-i18n="anotherExample">换个示例</span></button></div>
+            <div class="text-box"><textarea id="writing" aria-labelledby="writing-label" rows="4" placeholder="输入或粘贴文字，每行一句" data-i18n-placeholder="textPlaceholder" spellcheck="false"></textarea><div id="counter"></div></div>
           </div>
           <div id="style-panel">
-            <fieldset><legend>海报版式</legend><div class="layouts" id="layouts"></div></fieldset>
-          <div class="field"><label for="font">海报字体</label><div class="select-wrap"><span class="font-icon" aria-hidden="true">Aa</span><select id="font"></select><i data-icon="chevron"></i></div></div>
-          <div class="field palette-field"><div class="field-head"><span id="palette-label" class="label">印刷配色</span><span id="color-name" class="secondary"></span></div><div class="swatches" id="palettes" role="group" aria-labelledby="palette-label"></div></div>
-          <fieldset><legend>画幅比例</legend><div id="ratios" class="ratios"></div></fieldset>
+            <fieldset><legend data-i18n="posterLayout">海报版式</legend><div class="layouts" id="layouts"></div></fieldset>
+          <div class="field"><label for="font" data-i18n="posterFont">海报字体</label><div class="select-wrap"><span class="font-icon" aria-hidden="true">Aa</span><select id="font"></select><i data-icon="chevron"></i></div></div>
+          <div class="field palette-field"><div class="field-head"><span id="palette-label" class="label" data-i18n="inkPaper">印刷配色</span><span id="color-name" class="secondary"></span></div><div class="swatches" id="palettes" role="group" aria-labelledby="palette-label"></div></div>
+          <fieldset><legend data-i18n="aspectRatio">画幅比例</legend><div id="ratios" class="ratios"></div></fieldset>
           </div>
         </div>
       </section>
     </div>
 
   </main>
-  <dialog id="output" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title">海报预览</h2><button class="icon-button" id="close-dialog" aria-label="关闭"><i data-icon="close"></i></button></div>
-    <div class="image-well"><img id="result-image" alt="当前排版的完整海报"></div>
-    <div id="export-tools"><p id="file-info"></p><div class="dialog-actions"><button id="copy-image" class="button"><i data-icon="copy"></i>复制图片</button><a id="download" class="button primary" download><i data-icon="download"></i>保存 PNG</a></div><small>手机也可以长按上方图片保存。</small></div>
+  <dialog id="output" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title" data-i18n="posterPreview">海报预览</h2><button class="icon-button" id="close-dialog" aria-label="关闭" data-i18n-aria="close"><i data-icon="close"></i></button></div>
+    <div class="image-well"><img id="result-image" alt="当前排版的完整海报" data-i18n-alt="resultAlt"></div>
+    <div id="export-tools"><p id="file-info"></p><div class="dialog-actions"><button id="copy-image" class="button"><i data-icon="copy"></i><span data-i18n="copyImage">复制图片</span></button><a id="download" class="button primary" download><i data-icon="download"></i><span data-i18n="savePng">保存 PNG</span></a></div><small data-i18n="longPressSave">手机也可以长按上方图片保存。</small></div>
   </dialog>
   <div id="message" role="status" aria-live="polite"></div>
   <script type="module" src="./app.js"></script>

@@ -1,8 +1,12 @@
 import { layouts, palettes, fonts, ratios, posterWidth, linesOf, renderPoster, drawTile, moonReady } from './poster.js';
+import { t, getLang, setLang, nameOf, applyStatic } from './i18n.js';
 
 const $ = selector => document.querySelector(selector);
-const examples = ['月亮\n落进了\n我的诗里', '山风\n吹过\n一整个春天', '听\n雨落下\n城市在呼吸', '月\n当空\n光辉皎洁\n耀乾坤静空阔\n圆满中秋玩争诗哲\n玉兔滴难穿桂核人共折'];
-const initial = { text: examples[0], layout: 'lunar', palette: 'blue', font: 'serif', ratio: 'portrait' };
+const examples = {
+  zh: ['月亮\n落进了\n我的诗里', '山风\n吹过\n一整个春天', '听\n雨落下\n城市在呼吸', '月\n当空\n光辉皎洁\n耀乾坤静空阔\n圆满中秋玩争诗哲\n玉兔滴难穿桂核人共折'],
+  en: ['the moon\nfell into\nmy poem', 'mountain wind\nblowing through\nan entire spring', 'listen\nrain is falling\nthe city breathes', 'moon\non high\nbright and clear\nshining over silent hills\nsilver light fills the whole wide sky'],
+};
+const initial = { text: examples[getLang()][0], layout: 'lunar', palette: 'blue', font: 'serif', ratio: 'portrait' };
 const storageKey = 'equal-width-press.draft.v2';
 const state = {...initial};
 try {
@@ -27,8 +31,8 @@ const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24">'+icons[name]+
 function makeOptions(id, options, key, make) {
   for(const [value, option] of Object.entries(options)){
     const button=document.createElement('button');
-    button.type='button';button.dataset[key]=value;button.title=option.name;
-    button.setAttribute('aria-label',option.name);make(button,value,option);
+    button.type='button';button.dataset[key]=value;button.title=nameOf(option);
+    button.setAttribute('aria-label',nameOf(option));make(button,value,option);
     button.addEventListener('click',()=>{
       if(key==='layout' && state.palette===layouts[state.layout].palette) state.palette=option.palette;
       state[key]=value; update();
@@ -36,29 +40,37 @@ function makeOptions(id, options, key, make) {
     $(id).append(button);
   }
 }
-makeOptions('#layouts',layouts,'layout',(b,value,o)=>{
-  b.className='layout';
-  b.innerHTML='<span class="tile"><canvas aria-hidden="true"></canvas></span><span class="layout-name">'+o.name+'<i data-icon="check"></i></span>';
-  drawTile(b.querySelector('canvas'),value);
-});
-makeOptions('#palettes',palettes,'palette',(b,value,p)=>{
-  b.className='swatch';b.style.setProperty('--swatch',p.paper);b.style.setProperty('--swatch-ink',p.ink);
-  b.style.setProperty('--swatch-ring',value==='paper'?p.ink:p.paper);b.innerHTML='<i data-icon="check"></i>';
-});
-makeOptions('#ratios',ratios,'ratio',(b,value,r)=>{
-  b.className='ratio';
-  const shape=document.createElement('span');shape.className='ratio-mark';
-  shape.style.width=String(14*posterWidth/r.height)+'px';shape.style.height='14px';b.append(shape,r.name);
-});
-for(const [key,f] of Object.entries(fonts)) $('#font').add(new Option(f.name,key));
-document.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=icon(el.dataset.icon);});
+// Option labels are language-dependent, so the groups are rebuilt on switch.
+function buildOptions() {
+  for(const id of ['#layouts','#palettes','#ratios','#font']) $(id).innerHTML='';
+  makeOptions('#layouts',layouts,'layout',(b,value,o)=>{
+    b.className='layout';
+    b.innerHTML='<span class="tile"><canvas aria-hidden="true"></canvas></span><span class="layout-name">'+nameOf(o)+'<i data-icon="check"></i></span>';
+    drawTile(b.querySelector('canvas'),value,getLang());
+  });
+  makeOptions('#palettes',palettes,'palette',(b,value,p)=>{
+    b.className='swatch';b.style.setProperty('--swatch',p.paper);b.style.setProperty('--swatch-ink',p.ink);
+    b.style.setProperty('--swatch-ring',value==='paper'?p.ink:p.paper);b.innerHTML='<i data-icon="check"></i>';
+  });
+  makeOptions('#ratios',ratios,'ratio',(b,value,r)=>{
+    b.className='ratio';
+    const shape=document.createElement('span');shape.className='ratio-mark';
+    shape.style.width=String(14*posterWidth/r.height)+'px';shape.style.height='14px';b.append(shape,r.name);
+  });
+  for(const [key,f] of Object.entries(fonts)) $('#font').add(new Option(nameOf(f),key));
+  $('#font').value=state.font;
+  document.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=icon(el.dataset.icon);});
+}
+buildOptions();
 $('#writing').value=state.text;$('#font').value=state.font;
 $('#font').addEventListener('change',e=>{state.font=e.target.value;update();});
 $('#writing').addEventListener('input',e=>{state.text=e.target.value;update();});
-let exampleIndex=examples.indexOf(state.text);
+let exampleIndex=examples.zh.indexOf(state.text);
+if(exampleIndex<0) exampleIndex=examples.en.indexOf(state.text);
 $('#sample').addEventListener('click',()=>{
-  exampleIndex=(exampleIndex+1)%examples.length;
-  state.text=examples[exampleIndex];$('#writing').value=state.text;update();
+  const list=examples[getLang()];
+  exampleIndex=(exampleIndex+1)%list.length;
+  state.text=list[exampleIndex];$('#writing').value=state.text;update();
 });
 let currentRows=[], revision=0, frame=0;
 let saveTimer, messageTimer, imageUrl, imageBlob;
@@ -76,15 +88,15 @@ function ready(enabled) {
 function update() {
   const token=++revision, texts=linesOf(state.text);
   clearTimeout(saveTimer);saveTimer=setTimeout(save,160);
-  $('#counter').textContent=texts.length+' 行 · '+Array.from(texts.join('')).length+' 字';
-  $('#caption').textContent=layouts[state.layout].name+' / '+palettes[state.palette].name;
+  $('#counter').textContent=t('counter')(texts.length,Array.from(texts.join('')).length);
+  $('#caption').textContent=nameOf(layouts[state.layout])+' / '+nameOf(palettes[state.palette]);
   $('#ink-chip').style.backgroundColor=palettes[state.palette].paper;
   $('#dimensions').textContent=posterWidth+' × '+ratios[state.ratio].height+' px';
-  $('#color-name').textContent=palettes[state.palette].name;
+  $('#color-name').textContent=nameOf(palettes[state.palette]);
   for(const key of ['ratio','palette','layout']) for(const el of document.querySelectorAll('[data-'+key+']')) el.setAttribute('aria-pressed',String(el.dataset[key]===state[key]));
   $('.paper').style.setProperty('--ratio',posterWidth/ratios[state.ratio].height);
   $('.paper').hidden=!texts.length;$('.empty').hidden=Boolean(texts.length);
-  poster.setAttribute('aria-label',layouts[state.layout].name+'海报：'+texts.join('，'));
+  poster.setAttribute('aria-label',t('posterAria')(nameOf(layouts[state.layout]),texts));
   ready(false);cancelAnimationFrame(frame);
   if(!texts.length){currentRows=[];return;}
   frame=requestAnimationFrame(async()=>{
@@ -92,15 +104,15 @@ function update() {
     if(state.layout==='lunar') pending.push(moonReady);
     const loads=await Promise.allSettled(pending);
     if(token!==revision)return;
-    currentRows=renderPoster(poster,state);ready(true);
-    if(loads[0].status==='rejected') notify('字体加载失败，已使用设备字体排版。');
-    if(loads[1]?.status==='rejected') notify('月面图像加载失败，可刷新重试。');
+    currentRows=renderPoster(poster,state,getLang());ready(true);
+    if(loads[0].status==='rejected') notify(t('fontLoadFailed'));
+    if(loads[1]?.status==='rejected') notify(t('moonLoadFailed'));
   });
 }
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{/* optional storage */}}
 window.addEventListener('pagehide',save);
 Promise.allSettled([moonReady,document.fonts.load('100px '+fonts.serif.family,'月构字')]).then(()=>{
-  for(const b of document.querySelectorAll('[data-layout]')) drawTile(b.querySelector('canvas'),b.dataset.layout);
+  for(const b of document.querySelectorAll('[data-layout]')) drawTile(b.querySelector('canvas'),b.dataset.layout,getLang());
 });
 function clipboardData() {
   const theme=palettes[state.palette], block=document.createElement('div');
@@ -128,10 +140,10 @@ $('#copy').addEventListener('click',async ()=>{
     try { ok=document.execCommand('copy'); }catch{/* Browser may deny access. */}
     document.removeEventListener('copy',copy);
     if(!ok || !supplied){
-      $('#writing').focus();$('#writing').select();notify('浏览器限制了复制，已选中文字，可手动复制。');return;
+      $('#writing').focus();$('#writing').select();notify(t('copyBlocked'));return;
     }
   }
-  notify('已复制排版，可粘贴到富文本编辑器。');
+  notify(t('layoutCopied'));
 });
 const png=()=>new Promise((resolve,reject)=>poster.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG encoding failed')),'image/png'));
 async function showImage(exporting) {
@@ -141,14 +153,14 @@ async function showImage(exporting) {
     imageBlob=blob;imageUrl=URL.createObjectURL(blob);
     $('#result-image').src=imageUrl;$('#export-tools').hidden=!exporting;
     dialog.classList.toggle('expanded',!exporting);
-    $('#dialog-title').textContent=exporting?'导出海报':'放大预览';
+    $('#dialog-title').textContent=exporting?t('exportPoster'):t('enlargedPreview');
     $('#download').href=imageUrl;
-    const title=(linesOf(state.text)[0]||'海报').replace(/[\\/:*?"<>|]/g,'').slice(0,24);
-    $('#download').download='齐行-'+title+'-'+layouts[state.layout].name+'.png';
+    const title=(linesOf(state.text)[0]||t('fileFallbackTitle')).replace(/[\\/:*?"<>|]/g,'').slice(0,24);
+    $('#download').download=t('filePrefix')+'-'+title+'-'+nameOf(layouts[state.layout])+'.png';
     $('#file-info').textContent='PNG · '+$('#dimensions').textContent;
     $('#copy-image').hidden=!navigator.clipboard?.write||!window.ClipboardItem;
     dialog.showModal();
-  }catch{notify('图片生成失败，请重试。');}
+  }catch{notify(t('imageFailed'));}
 }
 $('#enlarge').addEventListener('click',()=>showImage(false));
 $('#export').addEventListener('click',()=>showImage(true));
@@ -160,8 +172,8 @@ dialog.addEventListener('close',()=>{
   $('#result-image').removeAttribute('src');$('#download').removeAttribute('href');imageUrl=undefined;imageBlob=undefined;
 });
 $('#copy-image').addEventListener('click',async()=>{
-  try{await navigator.clipboard.write([new ClipboardItem({'image/png':imageBlob})]);notify('海报图片已复制。');}
-  catch{notify('浏览器限制了图片复制，可使用「保存 PNG」。');}
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':imageBlob})]);notify(t('imageCopied'));}
+  catch{notify(t('imageCopyBlocked'));}
 });
 // Both layouts use the same controls so edits, drafts and clipboard actions
 // remain in sync when a phone rotates or the editor window is resized.
@@ -195,7 +207,7 @@ function placeEditorActions() {
     $('#style-panel').append($('.source'));
   } else {
     $('.actions').append($('#copy'), $('#export'));
-    $('.mast-inner').append($('.source'));
+    $('.mast-end').append($('.source'));
   }
   selectEditorTab(selectedTab);
 }
@@ -224,5 +236,20 @@ $('.empty a').addEventListener('click', event => {
 });
 $('#open-paper').addEventListener('click', () => showImage(false));
 mobile.addEventListener('change', placeEditorActions);
+$('#lang-toggle').addEventListener('click',()=>{
+  const previous=getLang();
+  setLang(previous==='zh'?'en':'zh');
+  applyStatic();
+  buildOptions();
+  // Swap a stock example for its counterpart; leave the user's own text alone.
+  const index=examples[previous].indexOf(state.text);
+  if(index>=0){
+    exampleIndex=index;
+    state.text=examples[getLang()][index];
+    $('#writing').value=state.text;
+  }
+  update();
+});
+applyStatic();
 placeEditorActions();
 update();
